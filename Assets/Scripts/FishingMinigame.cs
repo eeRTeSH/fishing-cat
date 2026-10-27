@@ -1,0 +1,117 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+// Мини-игра как в Stardew Valley: держишь кнопку - зона поднимается, отпускаешь - падает.
+// Пока рыба внутри зоны, шкала прогресса растёт; вне зоны - падает.
+// Скрипт висит на объекте, который всегда активен, а включается и выключается дочерний panel.
+public class FishingMinigame : MonoBehaviour
+{
+    [Header("UI")]
+    [SerializeField] GameObject panel;          // вся вертикальная полоса справа
+    [SerializeField] RectTransform track;       // область, внутри которой двигаются зона и рыба
+    [SerializeField] RectTransform zone;        // прямоугольник игрока, pivot (0.5, 0), якорь снизу
+    [SerializeField] RectTransform fishIcon;    // иконка рыбы, pivot (0.5, 0.5), якорь снизу
+    [SerializeField] Image progressFill;        // Image Type = Filled, Fill Method = Vertical
+
+    [Header("Зона игрока")]
+    [Tooltip("Доля высоты полосы. Улучшение удочки = больше зона")]
+    [SerializeField, Range(0.1f, 0.5f)] float zoneSize = 0.25f;
+    [SerializeField] float liftAcceleration = 3f;
+    [SerializeField] float gravity = 2.5f;
+    [SerializeField, Range(0f, 1f)] float bounce = 0.4f;
+
+    [Header("Прогресс")]
+    [SerializeField] float fillSpeed = 0.25f;
+    [SerializeField] float drainSpeed = 0.15f;
+    [SerializeField] float startProgress = 0.3f;
+
+    public float ZoneSize { get => zoneSize; set => zoneSize = value; }
+
+    // все позиции хранятся в долях высоты полосы: 0 - низ, 1 - верх
+    float zonePos, zoneVel;
+    float fishPos, fishTarget, fishTimer;
+    float progress, difficulty;
+    bool running;
+    Action<bool> onEnd;
+
+    void Start() => panel.SetActive(false);
+
+    public void Begin(FishData fish, Action<bool> onEnd)
+    {
+        this.onEnd = onEnd;
+        difficulty = fish.difficulty;
+
+        if (fish.icon && fishIcon.TryGetComponent(out Image img))
+            img.sprite = fish.icon;
+
+        zonePos = 0f;
+        zoneVel = 0f;
+        fishPos = fishTarget = 0.5f;
+        fishTimer = 0f;
+        progress = startProgress;
+
+        running = true;
+        panel.SetActive(true);
+    }
+
+    void Update()
+    {
+        if (!running) return;
+        float dt = Time.deltaTime;
+
+        MoveZone(dt);
+        MoveFish(dt);
+
+        bool inside = fishPos >= zonePos && fishPos <= zonePos + zoneSize;
+        progress = Mathf.Clamp01(progress + (inside ? fillSpeed : -drainSpeed) * dt);
+
+        UpdateVisuals();
+
+        if (progress >= 1f) Finish(true);
+        else if (progress <= 0f) Finish(false);
+    }
+
+    void MoveZone(float dt)
+    {
+        bool holding = Pointer.current != null && Pointer.current.press.isPressed;
+        zoneVel += (holding ? liftAcceleration : -gravity) * dt;
+        zonePos += zoneVel * dt;
+
+        float maxPos = 1f - zoneSize;
+        if (zonePos < 0f) { zonePos = 0f; zoneVel = -zoneVel * bounce; }   // отскок от дна
+        if (zonePos > maxPos) { zonePos = maxPos; zoneVel = 0f; }
+    }
+
+    void MoveFish(float dt)
+    {
+        // время от времени рыба выбирает новую точку; чем сложнее, тем чаще и дальше
+        fishTimer -= dt;
+        if (fishTimer <= 0f)
+        {
+            fishTimer = Mathf.Lerp(1.5f, 0.3f, difficulty) * UnityEngine.Random.Range(0.5f, 1.5f);
+            float jump = Mathf.Lerp(0.2f, 0.8f, difficulty);
+            fishTarget = Mathf.Clamp(fishPos + UnityEngine.Random.Range(-jump, jump), 0.05f, 0.95f);
+        }
+
+        float speed = Mathf.Lerp(0.3f, 1.2f, difficulty);
+        fishPos = Mathf.MoveTowards(fishPos, fishTarget, speed * dt);
+    }
+
+    void UpdateVisuals()
+    {
+        float h = track.rect.height;
+        zone.sizeDelta = new Vector2(zone.sizeDelta.x, zoneSize * h);
+        zone.anchoredPosition = new Vector2(zone.anchoredPosition.x, Mathf.Round(zonePos * h));
+        fishIcon.anchoredPosition = new Vector2(fishIcon.anchoredPosition.x, Mathf.Round(fishPos * h));
+        progressFill.fillAmount = progress;
+    }
+
+    void Finish(bool caught)
+    {
+        running = false;
+        panel.SetActive(false);
+        onEnd?.Invoke(caught);
+    }
+}
