@@ -35,13 +35,25 @@ public class FishingMinigame : MonoBehaviour
     float progress, difficulty;
     bool running;
     Action<bool> onEnd;
+    FishingSession session;
+    FishMovement movement;
 
-    void Start() => panel.SetActive(false);
+    public void Configure(FishingSession session, GameObject panel, RectTransform track, RectTransform zone, RectTransform fishIcon, Image progressFill)
+    {
+        this.session = session; this.panel = panel; this.track = track; this.zone = zone; this.fishIcon = fishIcon; this.progressFill = progressFill;
+        liftAcceleration = 1.8f; gravity = 1.5f; bounce = 0.15f;
+        zoneSize = 0.3f; fillSpeed = 0.22f; drainSpeed = 0.09f; startProgress = 0.4f;
+    }
+
+    public void Cancel() { running = false; onEnd = null; if (panel) panel.SetActive(false); }
+
+    void Start() { if (panel) panel.SetActive(false); }
 
     public void Begin(FishData fish, Action<bool> onEnd)
     {
         this.onEnd = onEnd;
         difficulty = fish.difficulty;
+        movement = fish.movement;
 
         if (fish.icon && fishIcon.TryGetComponent(out Image img))
             img.sprite = fish.icon;
@@ -54,11 +66,12 @@ public class FishingMinigame : MonoBehaviour
 
         running = true;
         panel.SetActive(true);
+        UpdateVisuals();
     }
 
     void Update()
     {
-        if (!running) return;
+        if (!running || (session != null && session.Paused)) return;
         float dt = Time.deltaTime;
 
         MoveZone(dt);
@@ -93,9 +106,21 @@ public class FishingMinigame : MonoBehaviour
             fishTimer = Mathf.Lerp(1.5f, 0.3f, difficulty) * UnityEngine.Random.Range(0.5f, 1.5f);
             float jump = Mathf.Lerp(0.2f, 0.8f, difficulty);
             fishTarget = Mathf.Clamp(fishPos + UnityEngine.Random.Range(-jump, jump), 0.05f, 0.95f);
+            switch (movement)
+            {
+                case FishMovement.Calm: fishTimer = 1.8f; fishTarget = UnityEngine.Random.Range(0.15f, 0.75f); break;
+                case FishMovement.SmallSteps: fishTimer = 0.65f; fishTarget = Mathf.Clamp(fishPos + UnityEngine.Random.Range(-0.15f, 0.15f), 0.1f, 0.9f); break;
+                case FishMovement.Bottom: fishTarget = UnityEngine.Random.Range(0.08f, 0.5f); break;
+                case FishMovement.Wide: fishTimer = 2; fishTarget = UnityEngine.Random.Range(0.1f, 0.9f); break;
+                case FishMovement.DashPause: fishTimer = 2.3f; break;
+                case FishMovement.Heavy: fishTimer = 2.8f; break;
+                case FishMovement.Unpredictable: fishTimer = UnityEngine.Random.Range(0.6f, 1.8f); break;
+            }
         }
 
         float speed = Mathf.Lerp(0.3f, 1.2f, difficulty);
+        if (movement == FishMovement.Calm || movement == FishMovement.Bottom || movement == FishMovement.Heavy) speed *= 0.55f;
+        if (movement == FishMovement.DashPause || movement == FishMovement.Bursts) speed *= 1.25f;
         fishPos = Mathf.MoveTowards(fishPos, fishTarget, speed * dt);
     }
 

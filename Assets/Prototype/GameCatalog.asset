@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8060d4067588da44b958eaf10e063341, type: 3}
+  m_Name: GameCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::GameCatalog
+  fish:
+  - {fileID: 11400000, guid: 965f0bc313ee0964c8ddd4e1a552d6f9, type: 2}
+  - {fileID: 11400000, guid: bbbad988c1dcfb9439385c6fb6d4a93f, type: 2}
+  - {fileID: 11400000, guid: 20886e1f14cc35948858d134a81bf596, type: 2}
+  - {fileID: 11400000, guid: db5d9cbfa56f00545b31360b8966261a, type: 2}
+  - {fileID: 11400000, guid: 17a8b80dd7a420940828723d1f10d67e, type: 2}
+  - {fileID: 11400000, guid: 58a2f226c71db744a880a6137c98bf9b, type: 2}
+  - {fileID: 11400000, guid: 13c91bad2d77243478c98c717be6378b, type: 2}
+  - {fileID: 11400000, guid: 994bec3ce4438b241b21a775c1758ec5, type: 2}
+  sky: {fileID: 21300000, guid: 088b12b8171750b49a6ce259af4231dd, type: 3}
+  distantShore: {fileID: 21300000, guid: 2385eeb5bae57594c8c9ce6b61a76709, type: 3}
+  water: {fileID: 21300000, guid: 06e94c3f7cf96f241a7830f5474f9d9c, type: 3}
+  pier: {fileID: 21300000, guid: f60d563f287d3f649bd282c485884b4b, type: 3}
+  cat: {fileID: 21300000, guid: f74b65f43f4cdbf43a0fc96db6e0d9f0, type: 3}
+  foreground: {fileID: 21300000, guid: 2509927167d51aa418504e3cfe0ab3b1, type: 3}
+  bobber: {fileID: 21300000, guid: 1571c4f484afe8942957f78494494ea5, type: 3}
+  worm: {fileID: 21300000, guid: df958f25e1154014ba1d65a55eb58df7, type: 3}
+  lure: {fileID: 21300000, guid: c14cc174d86a81a448fb8cbd2550a2cd, type: 3}
+  groundbait: {fileID: 21300000, guid: ea554009570ef4e449e3767175a8fb19, type: 3}
+  music: {fileID: 8300000, guid: aaf45f875793fad4fbdca9278b7e1cad, type: 3}
+  castSound: {fileID: 8300000, guid: f253e9bfbe2f5684fa1d498ddc8caa4a, type: 3}
+  biteSound: {fileID: 8300000, guid: 1cdd4f9f9bee7e74a8ac10b79ca3c873, type: 3}
+  catchSound: {fileID: 8300000, guid: 1c9cced0397d2644f898ef6a05e6d3e7, type: 3}
+  noBaitWait: {x: 18, y: 30}
+  biteWindow: 2

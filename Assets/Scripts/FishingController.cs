@@ -26,20 +26,35 @@ public class FishingController : MonoBehaviour
 
     FishData hookedFish;
     Coroutine routine;
+    FishingSession session;
+    RectTransform castArea;
+    public event System.Action<State> StateChanged;
+
+    public void Configure(FishingSession session, FishingMinigame game, GameObject floatObject, GameObject biteObject, RectTransform waterArea)
+    {
+        this.session = session; minigame = game; bobber = floatObject; exclamation = biteObject; castArea = waterArea;
+        minWait = session.catalog.noBaitWait.x; maxWait = session.catalog.noBaitWait.y; biteWindow = session.catalog.biteWindow;
+    }
+
+    void SetState(State state) { Current = state; StateChanged?.Invoke(state); }
+    public void Cancel() => ResetToIdle();
 
     void Start()
     {
-        bobber.SetActive(false);
-        exclamation.SetActive(false);
+        if (bobber) bobber.SetActive(false);
+        if (exclamation) exclamation.SetActive(false);
     }
 
     void Update()
     {
+        if (session != null && (!session.Playing || session.Paused)) return;
         if (!PressedThisFrame()) return;
 
         switch (Current)
         {
-            case State.Idle: Cast(); break;
+            case State.Idle:
+                if (!castArea || RectTransformUtility.RectangleContainsScreenPoint(castArea, Pointer.current.position.ReadValue())) Cast();
+                break;
             case State.Waiting: ResetToIdle(); break;   // вытащили удочку раньше времени
             case State.Bite: StartMinigame(); break;
         }
@@ -56,7 +71,7 @@ public class FishingController : MonoBehaviour
 
     void Cast()
     {
-        Current = State.Waiting;
+        SetState(State.Waiting);
         if (catAnimator) catAnimator.SetTrigger("Cast");
         bobber.SetActive(true);
         routine = StartCoroutine(WaitForBite());
@@ -64,13 +79,25 @@ public class FishingController : MonoBehaviour
 
     IEnumerator WaitForBite()
     {
-        yield return new WaitForSeconds(Random.Range(minWait, maxWait));
+        float remaining = Random.Range(minWait, maxWait) * (session != null ? session.WaitMultiplier() : 1);
+        while (remaining > 0)
+        {
+            if (session == null || !session.Paused) remaining -= Time.deltaTime;
+            yield return null;
+        }
 
-        hookedFish = PickFish();
-        Current = State.Bite;
+        hookedFish = session != null ? session.PickFish() : PickFish();
+        if (hookedFish == null) { routine = null; ResetToIdle(); yield break; }
+        if (session != null) session.ConsumeBite();
+        SetState(State.Bite);
         exclamation.SetActive(true);
 
-        yield return new WaitForSeconds(biteWindow);
+        remaining = biteWindow;
+        while (remaining > 0)
+        {
+            if (session == null || !session.Paused) remaining -= Time.deltaTime;
+            yield return null;
+        }
 
         // не успели подсечь - рыба ушла
         routine = null;
@@ -83,16 +110,21 @@ public class FishingController : MonoBehaviour
         routine = null;
 
         exclamation.SetActive(false);
-        Current = State.Minigame;
+        SetState(State.Minigame);
         minigame.Begin(hookedFish, OnMinigameEnd);
     }
 
     void OnMinigameEnd(bool caught)
     {
         if (caught)
-            Debug.Log($"Поймана рыба: {hookedFish.displayName}");   // позже здесь будет inventory.Add
+        {
+            if (session != null) session.Catch(hookedFish);
+            else Debug.Log($"Поймана рыба: {hookedFish.displayName}");
+        }
         else
+        {
             Debug.Log("Рыба сорвалась");
+        }
 
         ResetToIdle();
     }
@@ -102,14 +134,16 @@ public class FishingController : MonoBehaviour
         if (routine != null) StopCoroutine(routine);
         routine = null;
 
-        Current = State.Idle;
-        bobber.SetActive(false);
-        exclamation.SetActive(false);
+        SetState(State.Idle);
+        if (minigame) minigame.Cancel();
+        if (bobber) bobber.SetActive(false);
+        if (exclamation) exclamation.SetActive(false);
     }
 
     // Случайная рыба с учётом веса: weight 30 попадается втрое чаще, чем weight 10
     FishData PickFish()
     {
+        if (fishPool == null || fishPool.Length == 0) return null;
         int total = 0;
         foreach (var f in fishPool) total += f.weight;
 
