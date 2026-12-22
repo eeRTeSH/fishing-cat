@@ -21,19 +21,58 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 58a2f226c71db744a880a6137c98bf9b, type: 2}
   - {fileID: 11400000, guid: 13c91bad2d77243478c98c717be6378b, type: 2}
   - {fileID: 11400000, guid: 994bec3ce4438b241b21a775c1758ec5, type: 2}
-  sky: {fileID: 21300000, guid: 088b12b8171750b49a6ce259af4231dd, type: 3}
-  distantShore: {fileID: 21300000, guid: 2385eeb5bae57594c8c9ce6b61a76709, type: 3}
-  water: {fileID: 21300000, guid: 06e94c3f7cf96f241a7830f5474f9d9c, type: 3}
-  pier: {fileID: 21300000, guid: f60d563f287d3f649bd282c485884b4b, type: 3}
-  cat: {fileID: 21300000, guid: f74b65f43f4cdbf43a0fc96db6e0d9f0, type: 3}
-  foreground: {fileID: 21300000, guid: 2509927167d51aa418504e3cfe0ab3b1, type: 3}
-  bobber: {fileID: 21300000, guid: 1571c4f484afe8942957f78494494ea5, type: 3}
-  worm: {fileID: 21300000, guid: df958f25e1154014ba1d65a55eb58df7, type: 3}
+  sky: {fileID: 0}
+  distantShore: {fileID: 21300000, guid: 1a2e8d717ebb4204885222344065b320, type: 3}
+  water: {fileID: 21300000, guid: 0858b10b4b7105245b154de1b59010bf, type: 3}
+  pier: {fileID: 21300000, guid: 362c4c2dfd09ece42b201007308d37b1, type: 3}
+  cat: {fileID: 21300000, guid: db6a01adaf46fa8459eec09813a6b861, type: 3}
+  foreground: {fileID: 0}
+  bobber: {fileID: 21300000, guid: 607f440b114dba245b5661b8411ae75b, type: 3}
+  worm: {fileID: 21300000, guid: 7825852055d12f9438012ff3a4f65019, type: 3}
   lure: {fileID: 21300000, guid: c14cc174d86a81a448fb8cbd2550a2cd, type: 3}
-  groundbait: {fileID: 21300000, guid: ea554009570ef4e449e3767175a8fb19, type: 3}
+  groundbait: {fileID: 21300000, guid: 08ffc1586fc2b1f4a92091da31b35e1b, type: 3}
+  artificialBait: {fileID: 21300000, guid: f25ef4726d267b141a5d939ebdefb1fd, type: 3}
+  grassFront: {fileID: 21300000, guid: 1c1a014e52fec4447a4fcd9ce4a4ef92, type: 3}
+  clouds:
+  - {fileID: 21300000, guid: 7430d60418625874c915ce2d43021def, type: 3}
+  - {fileID: 21300000, guid: 47c54fd94a0676b448efcc9dad897502, type: 3}
+  - {fileID: 21300000, guid: 3b6c07039e390924ea916012baf717e3, type: 3}
+  sun: {fileID: 21300000, guid: 9583f69749426a64bbf7976484e77cb0, type: 3}
+  moon: {fileID: 21300000, guid: 1e87ce8b99ab0ba45a796c3450ba5009, type: 3}
+  rodCast: {fileID: 21300000, guid: 048a4b0116eae5f47840da8d3a3e36a7, type: 3}
+  rodIdle: {fileID: 21300000, guid: 44be0f8b23377a349acee5cad016e917, type: 3}
+  window: {fileID: 21300000, guid: c99ee03dcca603e4ea23c68c52ac330b, type: 3}
+  cell: {fileID: 21300000, guid: 7e428d1b538d5f74db3d682650aee658, type: 3}
+  closeIcon: {fileID: 21300000, guid: 47c1b8e977bed1c43a808506e8037d37, type: 3}
+  menuIcon: {fileID: 21300000, guid: 2d2842d0829e5084ab0770d5d91d3c4d, type: 3}
+  shopIcon: {fileID: 21300000, guid: 54faa369eae950f46a47b0b6d1cb05a7, type: 3}
+  inventoryIcon: {fileID: 21300000, guid: 2677f87fa09d5d24794199875d519151, type: 3}
+  tasksIcon: {fileID: 21300000, guid: 623fee27c6d333948adcb28595b916df, type: 3}
+  interfaceFont: {fileID: 12800000, guid: d9e7173c0595c764da0502e7d29c3b0c, type: 3}
+  environmentMultiply: {fileID: 2100000, guid: 475305828b7523e4ca46726e6b689f51, type: 2}
+  cloudSpeeds: {x: 12, y: 19, z: 27}
+  waterSpeed: 3
+  shorePosition: {x: -100, y: 235}
+  shoreSize: {x: 2120, y: 470}
+  waterPosition: {x: -200, y: 427.6}
+  waterSize: {x: 2320, y: 650}
+  pierPosition: {x: -10, y: 750}
+  pierSize: {x: 1240, y: 350}
+  catPosition: {x: 150, y: 311.4}
+  catSize: {x: 700, y: 700}
+  grassFrontPosition: {x: 0, y: 452.5}
+  grassFrontSize: {x: 1920, y: 650.2}
+  rodPosition: {x: 530, y: 240}
+  rodSize: {x: 1040, y: 712}
+  rodTip: {x: 0.725, y: 0.01}
+  bobberPosition: {x: 1435, y: 761.1}
+  bobberSize: {x: 96, y: 130}
   music: {fileID: 8300000, guid: aaf45f875793fad4fbdca9278b7e1cad, type: 3}
   castSound: {fileID: 8300000, guid: f253e9bfbe2f5684fa1d498ddc8caa4a, type: 3}
   biteSound: {fileID: 8300000, guid: 1cdd4f9f9bee7e74a8ac10b79ca3c873, type: 3}
   catchSound: {fileID: 8300000, guid: 1c9cced0397d2644f898ef6a05e6d3e7, type: 3}
+  catCastSound: {fileID: 8300000, guid: e1d96543c1482b2449f1669caa42a071, type: 3}
+  catCatchSound: {fileID: 8300000, guid: 0cbf312317064494390976941060643a, type: 3}
+  uiClickSound: {fileID: 0}
   noBaitWait: {x: 18, y: 30}
   biteWindow: 2

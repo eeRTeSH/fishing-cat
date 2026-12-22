@@ -37,7 +37,7 @@ public class FishData : ScriptableObject
 }
 
 public enum FishRarity { Common, Uncommon, Rare, Legendary }
-public enum FishMovement { Calm, SmallSteps, Bursts, Bottom, Wide, DashPause, Heavy, Unpredictable }
+public enum FishMovement { Calm, SmallSteps, Bursts, Bottom, Wide, DashPause, Heavy, Unpredictable, Sterlet }
 
 [System.Serializable]
 public struct HourRange

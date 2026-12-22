@@ -1,5 +1,20 @@
 # Third-party audio
 
+## Interface font — Wimzik Medium
+
+- Author: Dmitri Zdorov / Dimka Fonts (https://dimka.com/fonts).
+- File: `Assets/Fonts/Wimzik/Wimzik-Medium.otf`, unmodified, from the user-provided `wimzik.zip`.
+- License: SIL Open Font License 1.1.
+- Full license and copyright: `Assets/Fonts/Wimzik/OFL_50.txt` and `COPYRIGHT.txt`.
+- Imported with Arial as an OS font fallback for symbols not present in Wimzik. No Arial font file is bundled.
+
+## Original artwork — tsumi
+
+The PNG images under `Assets/Art/Tsumi` were supplied by the project's author, tsumi.
+They are original project artwork, not CC0 assets. Do not apply the audio or font licenses to them.
+
+## Audio
+
 Downloaded on 2026-12-08. Assets may be redistributed with the source project and Windows build.
 
 ## BGM Music — Tozan

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   id: plotva
   displayName: "\u041F\u043B\u043E\u0442\u0432\u0430"
-  icon: {fileID: 21300000, guid: a5a3ac145a5d7a24cbc100d0b0658970, type: 3}
+  icon: {fileID: 21300000, guid: da7f9ebfb5e873e4c95274d966f5dc26, type: 3}
   description: "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u0430\u044F \u0441\u0442\u0430\u0439\u043D\u0430\u044F \u0440\u044B\u0431\u043A\u0430 \u0441 \u043A\u0440\u0430\u0441\u043D\u044B\u043C\u0438 \u043F\u043B\u0430\u0432\u043D\u0438\u043A\u0430\u043C\u0438."
   rarity: 0
   movement: 1

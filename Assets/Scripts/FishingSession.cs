@@ -29,6 +29,7 @@ public class FishingSession : MonoBehaviour
         var loaded = fresh ? new FishingSave() : FishingStorage.Load();
         if (loaded == null) { Notice?.Invoke("Не удалось прочитать сохранение. Файлы не изменены."); return; }
         Data = loaded;
+        MigrateCarp(Data);
         while (Data.quests.Count < 3) Data.quests.Add(CreateQuest());
         Playing = true;
         Paused = false;
@@ -37,6 +38,29 @@ public class FishingSession : MonoBehaviour
     }
 
     public void ReturnToMenu() { Save(); Playing = false; Paused = true; }
+    // Keep old catches, collection entries and orders when replacing the demo species.
+    public static void MigrateCarp(FishingSave data)
+    {
+        foreach (var list in new[] { data.inventory, data.collection })
+        {
+            int amount = FishingSave.Count(list, "karp");
+            list.RemoveAll(x => x.id == "karp");
+            if (amount > 0) FishingSave.Add(list, "sterlyad", amount);
+        }
+        foreach (var quest in data.quests)
+        {
+            bool migrated = false;
+            foreach (var item in quest.required)
+                if (item.id == "karp") { item.id = "sterlyad"; migrated = true; }
+            if (migrated)
+            {
+                // Preserve the promised premium for old orders after the replacement fish's price increases.
+                int extra = 0;
+                foreach (var item in quest.required) if (item.id == "sterlyad") extra += item.count * (120 - 40);
+                quest.money += Mathf.CeilToInt(extra * 1.5f);
+            }
+        }
+    }
     public void Save()
     {
         saveTimer = 0;

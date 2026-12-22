@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   id: som
   displayName: "\u0421\u043E\u043C"
-  icon: {fileID: 21300000, guid: ddc73f373cd183d4f9a292b57e7265ce, type: 3}
+  icon: {fileID: 21300000, guid: 342986168646f914e87fd919b576e74d, type: 3}
   description: "\u0423\u0441\u0430\u0442\u044B\u0439 \u0432\u0435\u043B\u0438\u043A\u0430\u043D \u0432\u044B\u0445\u043E\u0434\u0438\u0442 \u043D\u0430 \u043E\u0445\u043E\u0442\u0443 \u043D\u043E\u0447\u044C\u044E."
   rarity: 2
   movement: 6

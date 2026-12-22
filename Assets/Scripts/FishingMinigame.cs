@@ -37,6 +37,7 @@ public class FishingMinigame : MonoBehaviour
     Action<bool> onEnd;
     FishingSession session;
     FishMovement movement;
+    float catchRate, escapeRate;
 
     public void Configure(FishingSession session, GameObject panel, RectTransform track, RectTransform zone, RectTransform fishIcon, Image progressFill)
     {
@@ -54,6 +55,8 @@ public class FishingMinigame : MonoBehaviour
         this.onEnd = onEnd;
         difficulty = fish.difficulty;
         movement = fish.movement;
+        catchRate = movement == FishMovement.Sterlet ? fillSpeed * .75f : fillSpeed;
+        escapeRate = movement == FishMovement.Sterlet ? drainSpeed * 1.65f : drainSpeed;
 
         if (fish.icon && fishIcon.TryGetComponent(out Image img))
             img.sprite = fish.icon;
@@ -78,7 +81,7 @@ public class FishingMinigame : MonoBehaviour
         MoveFish(dt);
 
         bool inside = fishPos >= zonePos && fishPos <= zonePos + zoneSize;
-        progress = Mathf.Clamp01(progress + (inside ? fillSpeed : -drainSpeed) * dt);
+        progress = Mathf.Clamp01(progress + (inside ? catchRate : -escapeRate) * dt);
 
         UpdateVisuals();
 
@@ -115,6 +118,10 @@ public class FishingMinigame : MonoBehaviour
                 case FishMovement.DashPause: fishTimer = 2.3f; break;
                 case FishMovement.Heavy: fishTimer = 2.8f; break;
                 case FishMovement.Unpredictable: fishTimer = UnityEngine.Random.Range(0.6f, 1.8f); break;
+                case FishMovement.Sterlet:
+                    fishTimer = UnityEngine.Random.Range(.45f, .85f);
+                    fishTarget = fishPos < .5f ? UnityEngine.Random.Range(.58f, .94f) : UnityEngine.Random.Range(.06f, .42f);
+                    break;
             }
         }
 

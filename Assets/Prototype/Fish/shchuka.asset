@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   id: shchuka
   displayName: "\u0429\u0443\u043A\u0430"
-  icon: {fileID: 21300000, guid: 382457725700af54689e4b54ace1b3d8, type: 3}
+  icon: {fileID: 21300000, guid: 3bf7ab83cd602a441ae862f4533e9e7d, type: 3}
   description: "\u0422\u0435\u0440\u043F\u0435\u043B\u0438\u0432\u0430\u044F \u0445\u0438\u0449\u043D\u0438\u0446\u0430, \u0441\u043A\u0440\u044B\u0432\u0430\u044E\u0449\u0430\u044F\u0441\u044F \u0432 \u043A\u0430\u043C\u044B\u0448\u0430\u0445."
   rarity: 2
   movement: 5

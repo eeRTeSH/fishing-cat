@@ -21,12 +21,12 @@ public static class FishingPrototypeSetup
             catalog = ScriptableObject.CreateInstance<GameCatalog>();
             AssetDatabase.CreateAsset(catalog, Root + "/GameCatalog.asset");
         }
-        catalog.sky = Assign(catalog.sky, "sky", DrawSky);
+        if (!catalog.sun) catalog.sky = Assign(catalog.sky, "sky", DrawSky);
         catalog.water = Assign(catalog.water, "water", DrawWater);
         catalog.distantShore = Assign(catalog.distantShore, "shore", DrawShore);
         catalog.pier = Assign(catalog.pier, "pier", DrawPier);
         catalog.cat = Assign(catalog.cat, "cat", DrawCat);
-        catalog.foreground = Assign(catalog.foreground, "foreground", DrawGrass);
+        if (!catalog.sun) catalog.foreground = Assign(catalog.foreground, "foreground", DrawGrass);
         catalog.bobber = Assign(catalog.bobber, "bobber", DrawBobber);
         catalog.worm = Assign(catalog.worm, "worm", DrawWorm);
         catalog.lure = Assign(catalog.lure, "lure", DrawLure);

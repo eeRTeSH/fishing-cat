@@ -8,6 +8,13 @@ public class FishingBootstrap : MonoBehaviour
 {
     public GameCatalog catalog;
 
+    void OnEnable()
+    {
+        if (!catalog) return;
+        FishingUi.Catalog = catalog;
+        FishingUi.Font = catalog.interfaceFont ? catalog.interfaceFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+    }
+
     void Awake()
     {
         if (!catalog || catalog.fish == null || catalog.fish.Length == 0)
@@ -15,7 +22,8 @@ public class FishingBootstrap : MonoBehaviour
             Debug.LogError("Не назначен GameCatalog. Выполните Fishing Cat / Prepare Prototype в редакторе.");
             enabled = false; return;
         }
-        FishingUi.Font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        FishingUi.Font = catalog.interfaceFont ? catalog.interfaceFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        FishingUi.Catalog = catalog;
         var session = gameObject.AddComponent<FishingSession>(); session.catalog = catalog;
         if (!Application.isEditor) Screen.SetResolution(1920, 1080, session.Settings.fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         var canvasGo = new GameObject("Fishing Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -32,7 +40,7 @@ public class FishingBootstrap : MonoBehaviour
         var controller = gameObject.AddComponent<FishingController>(); scene.controller = controller;
         var castArea = Rect("Cast area (water only)", canvas.transform, 760, 430, 1110, 470);
         var panel = Rect("Fishing minigame", canvas.transform, 1560, 140, 285, 800);
-        Box("Frame", panel, 0, 0, 285, 800, Paper);
+        Surface("Frame", panel, 0, 0, 285, 800);
         Label(panel, "Удерживай ЛКМ", 10, 5, 265, 55, 24, TextAnchor.MiddleCenter);
         var track = Box("Track", panel, 35, 75, 135, 640, new Color(0.72f, 0.81f, 0.77f)).rectTransform;
         var zone = Box("Player zone", track, 0, 0, 135, 180, new Color(0.4f, 0.68f, 0.43f, 0.8f)).rectTransform;
@@ -41,7 +49,7 @@ public class FishingBootstrap : MonoBehaviour
         fish.anchorMin = fish.anchorMax = new Vector2(0.5f, 0); fish.pivot = new Vector2(0.5f, 0.5f); fish.anchoredPosition = Vector2.zero;
         Box("Progress background", panel, 200, 75, 35, 640, new Color(0.75f, 0.73f, 0.65f));
         var fill = Box("Catch progress", panel, 200, 75, 35, 640, Green);
-        fill.sprite = catalog.water; fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Vertical; fill.fillOrigin = 0;
+        fill.sprite = catalog.cell; fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Vertical; fill.fillOrigin = 0;
         Label(panel, "Держи рыбу\nв зелёной зоне", 10, 725, 265, 65, 22, TextAnchor.MiddleCenter);
         minigame.Configure(session, panel.gameObject, track, zone, fish, fill);
         controller.Configure(session, minigame, scene.bobber.gameObject, scene.bite.gameObject, castArea);

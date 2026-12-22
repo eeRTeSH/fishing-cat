@@ -20,26 +20,44 @@ public class FishingInterface : MonoBehaviour
     float toastTime;
     Vector2 scrollPosition;
 
+    void OnGUI()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (modal) { CloseModal(); return; }
+            if (page == "") Open("pause");
+            else if (page == "pause") Open("");
+            else Open(page == "settings" ? settingsBack : "");
+        }
+    }
+
     public void Build()
     {
         hud = Rect("HUD", canvas, 0, 0, 1920, 1080);
-        Button(hud, "Меню", 35, 30, 160, 65, () => Open("pause"));
-        Button(hud, "Магазин", 215, 30, 160, 65, () => OpenShop());
-        Button(hud, "Инвентарь", 395, 30, 180, 65, () => Open("inventory"));
-        Button(hud, "Задания", 595, 30, 160, 65, () => Open("quests"));
-        clock = Label(hud, "", 1490, 25, 390, 65, 30, TextAnchor.MiddleRight);
-        wallet = Label(hud, "", 1490, 95, 390, 45, 25, TextAnchor.MiddleRight);
-        status = Label(hud, "", 650, 980, 1000, 60, 25, TextAnchor.MiddleCenter);
-        var toastBox = Box("Notice", canvas, 510, 160, 900, 110, Paper);
+        HudButton("Меню", session.catalog.menuIcon, 35, () => Open("pause"));
+        HudButton("Магазин", session.catalog.shopIcon, 155, () => OpenShop());
+        HudButton("Инвентарь", session.catalog.inventoryIcon, 275, () => Open("inventory"));
+        HudButton("Задания", session.catalog.tasksIcon, 395, () => Open("quests"));
+        Surface("Clock and wallet", hud, 1460, 20, 430, 135, false);
+        clock = Label(hud, "", 1480, 25, 390, 65, 30, TextAnchor.MiddleRight);
+        wallet = Label(hud, "", 1480, 95, 390, 45, 25, TextAnchor.MiddleRight);
+        var toastBox = Surface("Notice", canvas, 510, 160, 900, 110, false);
         toast = Label(toastBox.transform, "", 20, 5, 860, 100, 26, TextAnchor.MiddleCenter);
         toastBox.gameObject.SetActive(false);
         tooltip = Rect("Tooltip", canvas, 0, 0, 360, 60);
-        Box("Paper", tooltip, 0, 0, 360, 60, Paper);
+        Surface("Paper", tooltip, 0, 0, 360, 60, false);
         tooltipText = Label(tooltip, "", 12, 0, 336, 60, 24);
         tooltip.gameObject.SetActive(false);
         session.Notice += Notify;
+        session.Notice += message => { if (message.Contains("Добавлена") || message.Contains("Новый вид")) scenery.Play(session.catalog.catCatchSound); };
         controller.StateChanged += OnFishingState;
         Open("main");
+    }
+
+    void HudButton(string title, Sprite sprite, float x, UnityEngine.Events.UnityAction click)
+    {
+        var button = IconButton(hud, title, sprite, x, 25, click);
+        var hover = button.gameObject.AddComponent<FishingHover>(); hover.caption = title; hover.owner = this;
     }
 
     void Update()
@@ -52,8 +70,6 @@ public class FishingInterface : MonoBehaviour
             int minute = Mathf.FloorToInt(session.Data.minute);
             clock.text = $"День {session.Data.day}  ·  {minute / 60:00}:{minute % 60:00}";
             wallet.text = $"{session.Data.money} монет";
-            status.text = controller.Current == FishingController.State.Waiting ? "Ждём поклёвку…" :
-                controller.Current == FishingController.State.Bite ? "Клюёт! Нажми левую кнопку мыши!" : "Нажми на воду, чтобы забросить удочку";
         }
         if (toastTime > 0) { toastTime -= Time.unscaledDeltaTime; if (toastTime <= 0) toast.transform.parent.gameObject.SetActive(false); }
         if (tooltip.gameObject.activeSelf && Mouse.current != null)
@@ -80,7 +96,7 @@ public class FishingInterface : MonoBehaviour
 
     void OnFishingState(FishingController.State state)
     {
-        if (state == FishingController.State.Waiting) scenery.Play(session.catalog.castSound);
+        if (state == FishingController.State.Waiting) { scenery.Play(session.catalog.castSound); scenery.Play(session.catalog.catCastSound); }
         if (state == FishingController.State.Bite) scenery.Play(session.catalog.biteSound);
     }
 
@@ -98,10 +114,10 @@ public class FishingInterface : MonoBehaviour
         window = Rect("Window " + target, canvas, 0, 0, 1920, 1080);
         Box("Shade", window, 0, 0, 1920, 1080, new Color(0.08f, 0.13f, 0.14f, 0.55f), true);
         if (target == "main") { MainMenu(); return; }
-        Box("Paper", window, 200, 125, 1520, 830, Paper, true);
+        Surface("Paper", window, 200, 125, 1520, 830);
         string title = target == "pause" ? "Тихий берег" : target == "inventory" ? "Инвентарь" : target == "collection" ? "Коллекция рыб" : target == "quests" ? "Заказы" : target == "shop" ? "Рыбная лавка" : "Настройки";
         Label(window, title, 250, 145, 1100, 65, 38);
-        Button(window, "×", 1610, 145, 65, 60, () => Open(target == "settings" ? settingsBack : ""));
+        Button(window, "×", 1580, 125, 110, 100, () => Open(target == "settings" ? settingsBack : ""));
         switch (target)
         {
             case "pause": PauseMenu(); break;
@@ -117,14 +133,14 @@ public class FishingInterface : MonoBehaviour
     {
         Label(window, "КОТ-РЫБАК", 480, 190, 960, 100, 64, TextAnchor.MiddleCenter);
         Label(window, "Неспешная рыбалка на тихом берегу", 480, 300, 960, 60, 30, TextAnchor.MiddleCenter);
-        Button(window, "Продолжить", 730, 420, 460, 75, () => StartGame(false)).interactable = FishingStorage.Exists;
-        Button(window, "Новая игра", 730, 515, 460, 75, () =>
+        MenuButton(window, "Продолжить", 700, 405, 520, 92, () => StartGame(false)).interactable = FishingStorage.Exists;
+        MenuButton(window, "Новая игра", 700, 520, 520, 92, () =>
         {
             if (FishingStorage.Exists) Confirm("Начать новую игру? Текущий прогресс будет заменён.", () => StartGame(true));
             else StartGame(true);
         });
-        Button(window, "Настройки", 730, 610, 460, 75, () => { settingsBack = "main"; Open("settings"); });
-        Button(window, "Выход", 730, 705, 460, 75, Quit);
+        MenuButton(window, "Настройки", 700, 635, 520, 92, () => { settingsBack = "main"; Open("settings"); });
+        MenuButton(window, "Выход", 700, 750, 520, 92, Quit);
     }
 
     void StartGame(bool fresh)
@@ -135,11 +151,11 @@ public class FishingInterface : MonoBehaviour
 
     void PauseMenu()
     {
-        Button(window, "Продолжить", 680, 280, 560, 75, () => Open(""));
-        Button(window, "В главное меню", 680, 380, 560, 75, () => { controller.Cancel(); session.ReturnToMenu(); Open("main"); });
-        Button(window, "Коллекция", 680, 480, 560, 75, () => Open("collection"));
-        Button(window, "Закрыть игру", 680, 580, 560, 75, Quit);
-        Button(window, "Настройки", 680, 700, 560, 65, () => { settingsBack = "pause"; Open("settings"); });
+        MenuButton(window, "Продолжить", 680, 270, 560, 92, () => Open(""));
+        MenuButton(window, "В главное меню", 680, 385, 560, 92, () => { controller.Cancel(); session.ReturnToMenu(); Open("main"); });
+        MenuButton(window, "Коллекция", 680, 500, 560, 92, () => Open("collection"));
+        MenuButton(window, "Закрыть игру", 680, 615, 560, 92, Quit);
+        MenuButton(window, "Настройки", 680, 745, 560, 82, () => { settingsBack = "pause"; Open("settings"); });
     }
 
     void Inventory()
@@ -154,7 +170,7 @@ public class FishingInterface : MonoBehaviour
         while (index < 12) Cell(null, null, 0, index++, 300);
         Label(window, "Наживка и припасы", 260, 570, 1100, 45, 28);
         SupplyCell("Червь", session.catalog.worm, session.Data.worms, 260);
-        SupplyCell("Искусственная приманка", session.catalog.lure, session.Data.ownsLure ? 1 : 0, 410);
+        SupplyCell("Искусственная приманка", session.catalog.artificialBait, session.Data.ownsLure ? 1 : 0, 410);
         SupplyCell("Прикормка", session.catalog.groundbait, session.Data.groundbait, 560);
         Label(window, "Выбрать наживку:", 770, 630, 400, 40);
         Button(window, BaitCaption(BaitChoice.None), 770, 695, 220, 60, () => ChooseBait(BaitChoice.None));
@@ -165,13 +181,19 @@ public class FishingInterface : MonoBehaviour
     }
 
     string BaitCaption(BaitChoice bait) => (session.Data.bait == bait ? "✓ " : "") + (bait == BaitChoice.None ? "Без наживки" : bait == BaitChoice.Worm ? "Червь" : "Искусственная приманка");
+    Button MenuButton(Transform parent, string caption, float x, float y, float w, float h, UnityEngine.Events.UnityAction click)
+    {
+        var button = Button(parent, caption, x, y, w, h, click);
+        var label = button.GetComponentInChildren<Text>();
+        if (label) { label.fontSize = 31; label.resizeTextForBestFit = true; label.resizeTextMinSize = 22; label.resizeTextMaxSize = 31; }
+        return button;
+    }
     void ChooseBait(BaitChoice bait) { session.SetBait(bait); Open("inventory"); }
 
     void Cell(string name, Sprite icon, int count, int index, float top)
     {
         float x = 260 + index % 10 * 138; float y = top + index / 10 * 130;
-        var cell = Box("Inventory slot", window, x, y, 116, 116, new Color(0.88f, 0.85f, 0.73f), true);
-        var outline = cell.gameObject.AddComponent<Outline>(); outline.effectColor = Ink;
+        var cell = Surface("Inventory slot", window, x, y, 116, 116, true, true);
         if (name == null) return;
         Icon(cell.transform, icon, 12, 8, 92, 82);
         Label(cell.transform, count.ToString(), 10, 78, 96, 32, 23, TextAnchor.MiddleRight);
@@ -180,7 +202,7 @@ public class FishingInterface : MonoBehaviour
 
     void SupplyCell(string name, Sprite icon, int count, float x)
     {
-        var cell = Box("Supply slot", window, x, 635, 116, 116, new Color(0.88f, 0.85f, 0.73f), true);
+        var cell = Surface("Supply slot", window, x, 635, 116, 116, true, true);
         Icon(cell.transform, icon, 12, 8, 92, 82);
         Label(cell.transform, count.ToString(), 10, 78, 96, 32, 23, TextAnchor.MiddleRight);
         var hover = cell.gameObject.AddComponent<FishingHover>(); hover.caption = name; hover.owner = this;
@@ -194,7 +216,7 @@ public class FishingInterface : MonoBehaviour
             int count = FishingSave.Count(session.Data.collection, fish.id);
             bool known = count > 0;
             float x = 255 + i % 2 * 715, y = 240 + i / 2 * 165; i++;
-            Box("Entry", window, x, y, 690, 150, new Color(0.9f, 0.88f, 0.78f));
+            Surface("Entry", window, x, y, 690, 150, false);
             Icon(window, fish.icon, x + 12, y + 24, 110, 95, known ? Color.white : Ink);
             Label(window, known ? fish.displayName + " · " + FishingSession.Rarity(fish.rarity) : "???", x + 140, y + 5, 535, 38, 25);
             Label(window, known ? fish.description : "Этот вид ещё не пойман.", x + 140, y + 44, 535, 45, 20);
@@ -208,7 +230,7 @@ public class FishingInterface : MonoBehaviour
         for (int i = 0; i < session.Data.quests.Count; i++)
         {
             int index = i; var quest = session.Data.quests[i]; float y = 300 + i * 195;
-            Box("Quest", window, 260, y, 1400, 175, new Color(0.9f, 0.88f, 0.78f));
+            Surface("Quest", window, 260, y, 1400, 175, false);
             string requirements = "";
             foreach (var item in quest.required)
             {
@@ -231,7 +253,7 @@ public class FishingInterface : MonoBehaviour
         if (!selling)
         {
             ShopRow("Червь", session.catalog.worm, 2, buyWorms, 500, 385, n => buyWorms = n);
-            ShopRow(session.Data.ownsLure ? "Приманка (уже куплена)" : "Искусственная приманка", session.catalog.lure, 30, buyLure, session.Data.ownsLure ? 0 : 1, 525, n => buyLure = n);
+            ShopRow(session.Data.ownsLure ? "Приманка (уже куплена)" : "Искусственная приманка", session.catalog.artificialBait, 30, buyLure, session.Data.ownsLure ? 0 : 1, 525, n => buyLure = n);
             ShopRow("Прикормка", session.catalog.groundbait, 12, buyGroundbait, 50, 665, n => buyGroundbait = n);
         }
         else
@@ -280,26 +302,38 @@ public class FishingInterface : MonoBehaviour
     {
         int total = BasketTotal();
         var root = Modal("В корзине");
-        var lines = new List<string>();
+        int row = 0;
         if (selling)
         {
-            foreach (var item in sale) if (item.Value > 0) lines.Add($"{session.catalog.Find(item.Key).displayName} × {item.Value}");
+            foreach (var item in sale)
+            {
+                if (item.Value <= 0) continue;
+                var fish = session.catalog.Find(item.Key);
+                if (fish) BasketRow(root, fish.icon, $"{fish.displayName} × {item.Value}", row++);
+            }
         }
         else
         {
-            if (buyWorms > 0) lines.Add($"Червь × {buyWorms}");
-            if (buyLure > 0) lines.Add("Искусственная приманка × 1");
-            if (buyGroundbait > 0) lines.Add($"Прикормка × {buyGroundbait}");
+            if (buyWorms > 0) BasketRow(root, session.catalog.worm, $"Червь × {buyWorms}", row++);
+            if (buyLure > 0) BasketRow(root, session.catalog.artificialBait, "Искусственная приманка × 1", row++);
+            if (buyGroundbait > 0) BasketRow(root, session.catalog.groundbait, $"Прикормка × {buyGroundbait}", row++);
         }
-        Label(root, string.Join("\n", lines), 70, 120, 860, 370, 27);
         Label(root, $"Итого: {(selling ? "+" : "−")}{total} монет", 70, 510, 860, 55, 30);
-        Button(root, selling ? "Продать" : "Купить", 540, 610, 380, 65, () =>
+        MenuButton(root, selling ? "Продать" : "Купить", 540, 610, 380, 75, () =>
         {
             bool success = selling ? session.Sell(sale) : session.Buy(buyWorms, buyLure, buyGroundbait);
             if (!success) { Notify("Сделка недоступна: проверьте деньги и количество товаров."); return; }
             buyWorms = buyLure = buyGroundbait = 0; sale.Clear(); Open("shop"); Notify("Готово!");
         }).interactable = selling || total <= session.Data.money;
-        Button(root, "Назад", 70, 610, 300, 65, CloseModal);
+        MenuButton(root, "Назад", 70, 610, 300, 75, CloseModal);
+    }
+
+    void BasketRow(Transform parent, Sprite sprite, string caption, int index)
+    {
+        float y = 105 + index * 125;
+        var image = Icon(parent, sprite, 70, y, 100, 100);
+        image.name = "Basket item icon";
+        Label(parent, caption, 205, y + 20, 700, 60, 29, TextAnchor.MiddleLeft);
     }
 
     RectTransform Modal(string title)
@@ -308,7 +342,7 @@ public class FishingInterface : MonoBehaviour
         modal = Rect("Modal", canvas, 0, 0, 1920, 1080);
         Box("Shade", modal, 0, 0, 1920, 1080, new Color(0, 0, 0, 0.6f), true);
         var root = Rect("Dialog", modal, 460, 160, 1000, 760);
-        Box("Paper", root, 0, 0, 1000, 760, Paper, true);
+        Surface("Paper", root, 0, 0, 1000, 760);
         Label(root, title, 70, 35, 860, 65, 36);
         ShowTooltip(null); return root;
     }
@@ -326,9 +360,7 @@ public class FishingInterface : MonoBehaviour
     {
         Volume("Музыка", session.Settings.music, 290, value => session.Settings.music = value);
         Volume("Звуки", session.Settings.effects, 420, value => session.Settings.effects = value);
-        Button(window, "Параллакс: " + (session.Settings.parallax ? "вкл." : "выкл."), 300, 590, 650, 65, () =>
-        { session.Settings.parallax = !session.Settings.parallax; FishingStorage.SaveSettings(session.Settings); Open("settings"); });
-        Button(window, "Режим: " + (session.Settings.fullscreen ? "полноэкранный" : "оконный"), 300, 700, 900, 65, () =>
+        MenuButton(window, "Режим: " + (session.Settings.fullscreen ? "полноэкранный" : "оконный"), 300, 590, 900, 85, () =>
         {
             session.Settings.fullscreen = !session.Settings.fullscreen;
             Screen.SetResolution(1920, 1080, session.Settings.fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
